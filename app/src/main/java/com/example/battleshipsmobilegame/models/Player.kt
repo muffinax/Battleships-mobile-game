@@ -1,6 +1,6 @@
 package com.example.battleshipsmobilegame.models
 
-import com.example.battleshipsmobilegame.CellState
+import com.example.battleshipsmobilegame.models.CellState
 
 data class Player(
     val id: Int,

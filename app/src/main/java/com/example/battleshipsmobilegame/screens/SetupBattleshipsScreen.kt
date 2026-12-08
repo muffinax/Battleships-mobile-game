@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.battleshipsmobilegame.CellState
+import com.example.battleshipsmobilegame.models.CellState
 import com.example.battleshipsmobilegame.components.BattleshipBoard
 
 @Composable

@@ -19,7 +19,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.battleshipsmobilegame.CellState
+import com.example.battleshipsmobilegame.models.CellState
+import com.example.battleshipsmobilegame.ui.theme.BoardHit
+import com.example.battleshipsmobilegame.ui.theme.BoardMiss
+import com.example.battleshipsmobilegame.ui.theme.BoardPrediction
+import com.example.battleshipsmobilegame.ui.theme.BoardShip
+import com.example.battleshipsmobilegame.ui.theme.BoardSunk
+import com.example.battleshipsmobilegame.ui.theme.BoardUnknown
+import com.example.battleshipsmobilegame.ui.theme.BoardWater
+
+private fun CellState.toColor(): Color = when (this) {
+    CellState.WATER -> BoardWater
+    CellState.SHIP -> BoardShip
+    CellState.HIT -> BoardHit
+    CellState.SUNK -> BoardSunk
+    CellState.MISS -> BoardMiss
+    CellState.UNKNOWN -> BoardUnknown
+    CellState.PREDICTION -> BoardPrediction
+}
 
 @Composable
 fun BattleshipBoard(
@@ -71,7 +88,7 @@ fun BattleshipBoard(
                             .weight(1f)
                             .fillMaxSize()
                             .border(1.dp, Color.Black, RectangleShape)
-                            .background(cellState.getColor())
+                            .background(cellState.toColor())
                             .then(
                                 // Add clickability only if callback is provided
                                 if (onCellClick != null || onCellLongClick != null) {

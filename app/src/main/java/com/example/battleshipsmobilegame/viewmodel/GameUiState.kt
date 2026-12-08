@@ -11,7 +11,8 @@ data class GameUiState(
     val turnResultMessage: String = "",
     val canShoot: Boolean = true,
     val shotResultText: String = "",
-    val winnerName: String? = null
+    val winnerName: String? = null,
+    val isBoardHidden: Boolean = false
 ) {
     val currentPlayer: Player get() = if (isPlayer1Turn) player1 else player2
     val defenderPlayer: Player get() = if (isPlayer1Turn) player2 else player1

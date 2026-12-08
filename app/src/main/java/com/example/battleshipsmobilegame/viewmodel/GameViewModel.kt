@@ -112,6 +112,31 @@ class GameViewModel : ViewModel() {
         }
     }
 
+    fun prepareTurnChange() {
+        _uiState.update { state ->
+            val message = if (state.hitsInCurrentTurn > 0) {
+                "Your opponent hit ${state.hitsInCurrentTurn} of your ship cells!"
+            } else {
+                "Your opponent missed completely!"
+            }
+
+            state.copy(
+                isBoardHidden = true,
+                turnResultMessage = message,
+                hitsInCurrentTurn = 0,
+                canShoot = true,
+                shotResultText = "",
+                isPlayer1Turn = !state.isPlayer1Turn
+            )
+        }
+    }
+
+    fun startNextTurn() {
+        _uiState.update { state ->
+            state.copy(isBoardHidden = false)
+        }
+    }
+
     fun onEndTurn() {
         _uiState.update { state ->
             val message = if (state.hitsInCurrentTurn > 0) {

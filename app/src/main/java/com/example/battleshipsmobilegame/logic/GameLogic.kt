@@ -1,6 +1,6 @@
 package com.example.battleshipsmobilegame.logic
 
-import com.example.battleshipsmobilegame.CellState
+import com.example.battleshipsmobilegame.models.CellState
 
 enum class ShotType {
     HIT, MISS, SUNK, IGNORED
@@ -18,18 +18,18 @@ class GameLogic {
     private val ALLOWED_FLEET = mapOf(1 to 4, 2 to 3, 3 to 2, 4 to 1)
 
     fun toggleShipPlacement(board: List<List<CellState>>, row: Int, col: Int): List<List<CellState>> {
-        val r = row - 1
-        val c = col - 1
-        if (!isInBounds(r, c)) return board
+        val rowIndex = row - 1
+        val colIndex = col - 1
+        if (!isInBounds(rowIndex, colIndex)) return board
 
-        val currentState = board[r][c]
+        val currentState = board[rowIndex][colIndex]
         if (currentState == CellState.SHIP) {
-            return updateBoard(board, r, c, CellState.WATER)
+            return updateBoard(board, rowIndex, colIndex, CellState.WATER)
         }
 
         if (currentState == CellState.WATER) {
-            if (isValidPlacement(board, r, c)) {
-                return updateBoard(board, r, c, CellState.SHIP)
+            if (isValidPlacement(board, rowIndex, colIndex)) {
+                return updateBoard(board, rowIndex, colIndex, CellState.SHIP)
             }
         }
         return board
@@ -38,10 +38,10 @@ class GameLogic {
     private fun isValidPlacement(board: List<List<CellState>>, r: Int, c: Int): Boolean {
         // 1. Brak przylegania na skos
         val diagonals = listOf(Pair(-1, -1), Pair(-1, 1), Pair(1, -1), Pair(1, 1))
-        for (d in diagonals) {
-            val nr = r + d.first
-            val nc = c + d.second
-            if (isInBounds(nr, nc) && board[nr][nc] == CellState.SHIP) return false
+        for (diagonal in diagonals) {
+            val neighborRow = r + diagonal.first
+            val neighborCol = c + diagonal.second
+            if (isInBounds(neighborRow, neighborCol) && board[neighborRow][neighborCol] == CellState.SHIP) return false
         }
 
         val tempBoard = updateBoard(board, r, c, CellState.SHIP)
@@ -63,10 +63,10 @@ class GameLogic {
         val visited = mutableSetOf<Pair<Int, Int>>()
         val fleetCount = mutableMapOf<Int, Int>().withDefault { 0 }
 
-        for (i in 0 until BOARD_SIZE) {
-            for (j in 0 until BOARD_SIZE) {
-                if (board[i][j] == CellState.SHIP && Pair(i, j) !in visited) {
-                    val ship = getConnectedShipCells(board, i, j)
+        for (rowIndex in 0 until BOARD_SIZE) {
+            for (colIndex in 0 until BOARD_SIZE) {
+                if (board[rowIndex][colIndex] == CellState.SHIP && Pair(rowIndex, colIndex) !in visited) {
+                    val ship = getConnectedShipCells(board, rowIndex, colIndex)
                     visited.addAll(ship)
                     val length = ship.size
                     if (length > 4) return false
@@ -182,13 +182,13 @@ class GameLogic {
     }
 
     private fun getConnectedShipCells(
-        board: List<List<CellState>>, 
-        startR: Int, 
-        startC: Int,
+        board: List<List<CellState>>,
+        startRow: Int,
+        startCol: Int,
         targetStates: List<CellState> = listOf(CellState.SHIP)
     ): List<Pair<Int, Int>> {
         val cells = mutableSetOf<Pair<Int, Int>>()
-        val queue = mutableListOf(Pair(startR, startC))
+        val queue = mutableListOf(Pair(startRow, startCol))
         val directions = listOf(Pair(0, 1), Pair(0, -1), Pair(1, 0), Pair(-1, 0))
 
         while (queue.isNotEmpty()) {

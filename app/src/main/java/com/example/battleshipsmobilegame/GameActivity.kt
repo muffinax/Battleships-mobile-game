@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.battleshipsmobilegame.models.CellState
 import com.example.battleshipsmobilegame.screens.ActionScreen
 import com.example.battleshipsmobilegame.screens.ChangeTurnScreen
 import com.example.battleshipsmobilegame.screens.SetupBattleShipsScreen
@@ -125,9 +126,10 @@ class GameActivity : ComponentActivity() {
                         // Następna tura gracza
                         composable("transition_combat") {
                             ChangeTurnScreen(
-                                player = uiState.currentPlayer.name,
+                                player = uiState.currentPlayer.name, // Teraz to już imię właściwego gracza
                                 result = uiState.turnResultMessage,
                                 onReadyClick = {
+                                    gameViewModel.startNextTurn() // <-- TEGO BRAKOWAŁO (odkrywa planszę)
                                     navController.navigate("action_screen") {
                                         popUpTo("transition_combat") { inclusive = true }
                                     }
@@ -139,17 +141,21 @@ class GameActivity : ComponentActivity() {
                         composable("action_screen") {
                             ActionScreen(
                                 player = uiState.currentPlayer.name,
-                                ownBoardState = { r, c -> uiState.currentPlayer.ownBoard[r - 1][c - 1] },
-                                targetBoardState = { r, c -> uiState.currentPlayer.targetBoard[r - 1][c - 1] },
+                                ownBoardState = { r, c ->
+                                    if (uiState.isBoardHidden) CellState.UNKNOWN else uiState.currentPlayer.ownBoard[r - 1][c - 1]
+                                },
+                                targetBoardState = { r, c ->
+                                    if (uiState.isBoardHidden) CellState.UNKNOWN else uiState.currentPlayer.targetBoard[r - 1][c - 1]
+                                },
                                 remainingEnemyShipsText = "Not implemented",
                                 onTargetCellLongClick = { r, c ->
-                                    gameViewModel.onTargetCellLongClick(r, c)
+                                    if (!uiState.isBoardHidden) gameViewModel.onTargetCellLongClick(r, c)
                                 },
                                 onTargetCellClick = { r, c ->
-                                    gameViewModel.onAttackCellClick(r, c)
+                                    if (!uiState.isBoardHidden) gameViewModel.onAttackCellClick(r, c)
                                 },
                                 onEndTurnClick = {
-                                    gameViewModel.onEndTurn()
+                                    gameViewModel.prepareTurnChange() // <-- ZAMIANA ze starego onEndTurn()
                                     navController.navigate("transition_combat") {
                                         popUpTo("action_screen") { inclusive = true }
                                     }
