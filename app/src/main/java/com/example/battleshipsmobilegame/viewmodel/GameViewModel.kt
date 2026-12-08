@@ -3,11 +3,11 @@ package com.example.battleshipsmobilegame.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.battleshipsmobilegame.logic.GameLogic
 import com.example.battleshipsmobilegame.logic.ShotType
+import com.example.battleshipsmobilegame.models.Player
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import com.example.battleshipsmobilegame.models.Player
 
 class GameViewModel : ViewModel() {
 
@@ -15,18 +15,6 @@ class GameViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
-
-    fun resetGame() {
-        _uiState.value = GameUiState()
-    }
-
-    fun updatePlayer1Name(name: String) {
-        _uiState.update { it.copy(player1 = it.player1.copy(name = name)) }
-    }
-
-    fun updatePlayer2Name(name: String) {
-        _uiState.update { it.copy(player2 = it.player2.copy(name = name)) }
-    }
 
     fun initGame(p1Name: String, p2Name: String) {
         _uiState.value = GameUiState(
@@ -134,24 +122,6 @@ class GameViewModel : ViewModel() {
     fun startNextTurn() {
         _uiState.update { state ->
             state.copy(isBoardHidden = false)
-        }
-    }
-
-    fun onEndTurn() {
-        _uiState.update { state ->
-            val message = if (state.hitsInCurrentTurn > 0) {
-                "Your opponent hit ${state.hitsInCurrentTurn} of your ship cells!"
-            } else {
-                "Your opponent missed completely!"
-            }
-
-            state.copy(
-                turnResultMessage = message,
-                hitsInCurrentTurn = 0,
-                canShoot = true,
-                shotResultText = "",
-                isPlayer1Turn = !state.isPlayer1Turn
-            )
         }
     }
 }

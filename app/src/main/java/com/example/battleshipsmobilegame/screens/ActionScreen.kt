@@ -90,11 +90,11 @@ fun ActionScreen(
             onCellLongClick = if (canShoot) onTargetCellLongClick else null
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+//        Spacer(modifier = Modifier.height(4.dp))
 
-        Text(
-            text = "The remained ships:"
-        )
-        Text(text = remainingEnemyShipsText)
+//        Text(
+//            text = "The remained ships:"
+//        )
+//        Text(text = remainingEnemyShipsText)
     }
 }

@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -44,14 +46,12 @@ class GameActivity : ComponentActivity() {
                 val gameViewModel: GameViewModel = viewModel()
                 val uiState by gameViewModel.uiState.collectAsState()
 
-                // Inicjalizacja imion
                 LaunchedEffect(Unit) {
                     if (savedInstanceState == null) {
                         gameViewModel.initGame(p1Name, p2Name)
                     }
                 }
 
-                // Przejście do ekranu zwycięzcy
                 LaunchedEffect(uiState.winnerName) {
                     if (uiState.winnerName != null) {
                         navController.navigate("winner") {
@@ -64,7 +64,9 @@ class GameActivity : ComponentActivity() {
                     NavHost(
                         navController = navController,
                         startDestination = "transition_setup_p1",
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
+                        enterTransition = { EnterTransition.None },
+                        exitTransition = { ExitTransition.None }
                     ) {
 
                         // Układanie statków Gracza 1
@@ -126,10 +128,10 @@ class GameActivity : ComponentActivity() {
                         // Następna tura gracza
                         composable("transition_combat") {
                             ChangeTurnScreen(
-                                player = uiState.currentPlayer.name, // Teraz to już imię właściwego gracza
+                                player = uiState.currentPlayer.name,
                                 result = uiState.turnResultMessage,
                                 onReadyClick = {
-                                    gameViewModel.startNextTurn() // <-- TEGO BRAKOWAŁO (odkrywa planszę)
+                                    gameViewModel.startNextTurn()
                                     navController.navigate("action_screen") {
                                         popUpTo("transition_combat") { inclusive = true }
                                     }
@@ -155,7 +157,7 @@ class GameActivity : ComponentActivity() {
                                     if (!uiState.isBoardHidden) gameViewModel.onAttackCellClick(r, c)
                                 },
                                 onEndTurnClick = {
-                                    gameViewModel.prepareTurnChange() // <-- ZAMIANA ze starego onEndTurn()
+                                    gameViewModel.prepareTurnChange()
                                     navController.navigate("transition_combat") {
                                         popUpTo("action_screen") { inclusive = true }
                                     }

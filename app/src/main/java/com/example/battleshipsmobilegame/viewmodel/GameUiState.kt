@@ -3,7 +3,6 @@ package com.example.battleshipsmobilegame.viewmodel
 import com.example.battleshipsmobilegame.models.Player
 
 data class GameUiState(
-    val hasSavedGame: Boolean = false,
     val player1: Player = Player(id = 1, name = "Player 1"),
     val player2: Player = Player(id = 2, name = "Player 2"),
     val isPlayer1Turn: Boolean = true,
